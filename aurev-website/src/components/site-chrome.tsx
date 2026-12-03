@@ -8,8 +8,8 @@ import { Dialog } from "./dialog";
 
 export function Brand({ compact = false }: { compact?: boolean }) {
   return <Link href="/" className={`brand ${compact ? "brand-compact" : ""}`} aria-label="AUREV Fashion home">
-    <svg className="brand-symbol" width="42" height="44" viewBox="0 0 42 44" fill="none" aria-hidden="true"><path d="M4 10h7c4 0 6 2 6 6v10c0 3 2 5 5 5s5-2 5-5V10h10v15c0 10-6 16-15 16S6 35 6 25v-7" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M22 9V4" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>
-    <span className="brand-divider" /><span className="brand-type">AUREV<span>FASHION</span></span>
+    <img className="brand-symbol" src="/brand/logo-monogram.webp" alt="" />
+    <span className="brand-divider" /><span className="brand-type"><img className="brand-wordmark" src="/brand/logo-wordmark.webp" alt="" /><span>FASHION</span></span>
   </Link>;
 }
 
