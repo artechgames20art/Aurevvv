@@ -22,7 +22,7 @@ The reusable website-generation brief is available at `/aurev-website-prompt.txt
 
 `DATABASE_URL` is read server-side by `src/db/index.ts`. Tables are defined in `src/db/schema.ts`.
 
-The database is optional at boot: when `DATABASE_URL` is absent (for example, a fresh hosting deployment), the storefront still renders the full curated catalog, search, bag, and product pages from `src/lib/catalog.ts`. Checkout and newsletter signups answer with a clear message pointing customers to WhatsApp instead of crashing. Add a PostgreSQL connection string to re-enable persistence, then apply the tables with `npx drizzle-kit push`.
+The database is optional at boot: when `DATABASE_URL` is absent (for example, a fresh hosting deployment), the storefront still renders the full curated catalog, search, bag, and product pages from `src/lib/catalog.ts`. Ordering stays fully functional in this stateless mode: purchase requests are validated against the catalog, a receipt is generated on the spot, the browser keeps a private copy for the receipt page, and the WhatsApp hand-off to `+92 370 6949224` works exactly as with a database. Newsletter signups answer with a clear message instead of crashing. Add a PostgreSQL connection string to re-enable server-side persistence, then apply the tables with `npx drizzle-kit push`.
 
 Once the platform environment is bootstrapped, apply tables with `npx drizzle-kit push`. The catalog is lazily seeded through Drizzle when first requested. Orders and subscribers require the tables to be present.
 
