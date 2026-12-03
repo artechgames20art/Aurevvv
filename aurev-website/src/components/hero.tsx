@@ -20,7 +20,7 @@ export function Hero() {
           <p className="hero-description">Exceptional pieces for those who think differently.</p>
           <Link className="hero-cta" href="#collection"><ShoppingBag size={17} /><span>Explore the collection</span><ArrowUpRight size={20} /></Link>
           <div className="hero-benefits">
-            <div><ShieldCheck size={28} strokeWidth={1.35} /><span>PREMIUM<br />QUALITY</span></div><i /><div><Zap size={27} strokeWidth={1.4} /><span>NATIONWIDE<br />DELIVERY</span></div><i /><div><Shirt size={28} strokeWidth={1.4} /><span>TIMELESS<br />STYLE</span></div>
+            <div><ShieldCheck size={28} strokeWidth={1.35} /><span>PREMIUM<br />QUALITY</span></div><i /><div><Zap size={27} strokeWidth={1.4} /><span>WORLDWIDE<br />DELIVERY</span></div><i /><div><Shirt size={28} strokeWidth={1.4} /><span>TIMELESS<br />STYLE</span></div>
           </div>
         </div>
         <div className={`hero-art ${paused ? "art-paused" : ""}`}>

@@ -7,7 +7,7 @@ export function receiptText(order: Order) {
     `Date: ${new Date(order.createdAt).toLocaleDateString("en-GB", { timeZone: "Asia/Karachi", day: "2-digit", month: "short", year: "numeric" })}`,
     "", "CUSTOMER", `Name: ${order.customerName}`, `Phone: ${order.phone}`,
     ...(order.email ? [`Email: ${order.email}`] : []),
-    "", "DELIVERY", order.address, `${order.city}${order.postalCode ? `, ${order.postalCode}` : ""}, Pakistan`,
+    "", "DELIVERY", order.address, [order.city, order.postalCode, order.country].filter(Boolean).join(", "),
     "", "SELECTED PIECES", ...order.items.map((item, index) => `${index + 1}. ${item.name}\n   Size: ${item.size} | Color: ${item.color} | Qty: ${item.quantity}`),
     "", `Payment preference: ${order.paymentMethod === "cod" ? "Cash on Delivery" : "Advance payment — instructions requested"}`,
     "Payment status: Unpaid", "Status: Purchase request received — awaiting team confirmation",

@@ -10,7 +10,7 @@ export async function notifyOwner(order: Order): Promise<"queued" | "manual" | "
   if (!token || !phoneId || !template) return "manual";
   const values = [
     order.orderNumber, order.customerName, order.phone,
-    `${order.address}, ${order.city}, ${order.postalCode || ""} Pakistan`,
+    `${order.address}, ${[order.city, order.postalCode, order.country].filter(Boolean).join(", ")}`,
     order.items.map((item) => `${item.quantity} × ${item.name} (${item.size}, ${item.color})`).join("; "),
     order.paymentMethod === "cod" ? "Cash on Delivery — unpaid" : "Advance payment — unpaid, instructions requested",
     order.email || "Not provided", order.notes || "No additional notes",
