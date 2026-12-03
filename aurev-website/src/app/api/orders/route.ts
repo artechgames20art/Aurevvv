@@ -16,6 +16,7 @@ const schema = z.object({
   email: z.union([z.string().trim().email().max(254), z.literal("")]).optional(),
   address: z.string().trim().min(8, "Please enter a complete delivery address.").max(400),
   city: z.string().trim().min(2, "Please enter your city.").max(100),
+  country: z.string().trim().min(2, "Please enter your country / region.").max(60),
   postalCode: z.string().trim().max(12).optional(), notes: z.string().trim().max(600).optional(),
   paymentMethod: z.enum(["cod", "advance"]), consent: z.literal(true),
   items: z.array(z.object({ productId: z.string().max(100), size: z.string().max(10), color: z.string().max(60), quantity: z.number().int().min(1).max(10) })).min(1).max(20),
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
     const [created] = await db.insert(orders).values({
       orderNumber: `AUR-${randomBytes(5).toString("hex").toUpperCase()}`, requestKey: input.requestKey,
       customerName: input.customerName, phone: input.phone, email: input.email || null,
-      address: input.address, city: input.city, postalCode: input.postalCode || null, notes: input.notes || null,
+      address: input.address, city: input.city, postalCode: input.postalCode || null, country: input.country, notes: input.notes || null,
       paymentMethod: input.paymentMethod, items,
     }).onConflictDoNothing({ target: orders.requestKey }).returning();
     if (!created) {

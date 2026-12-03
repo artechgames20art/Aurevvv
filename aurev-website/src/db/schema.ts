@@ -26,6 +26,7 @@ export const orders = pgTable("orders", {
   address: text("address").notNull(),
   city: text("city").notNull(),
   postalCode: text("postal_code"),
+  country: text("country"),
   notes: text("notes"),
   paymentMethod: text("payment_method").notNull(),
   items: jsonb("items").$type<OrderItem[]>().notNull(),

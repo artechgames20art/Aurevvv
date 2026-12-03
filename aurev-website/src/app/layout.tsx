@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "AUREV Fashion — Style that speaks before you do.", template: "%s | AUREV Fashion" },
-  description: "Premium layers. Considered essentials. Discover the AUREV Fashion collection and find your next signature. Delivery across Pakistan.",
+  description: "Premium layers. Considered essentials. Discover the AUREV Fashion collection and find your next signature. Delivery worldwide.",
   icons: { icon: "/icon.svg" },
 };
 
