@@ -1,0 +1,58 @@
+AUREV FASHION — COMPLETE WEBSITE BUILD PROMPT
+
+Act as a senior luxury e-commerce designer, front-end motion designer, and fullstack engineer. Build a complete, polished, production-minded fashion storefront for my brand, AUREV Fashion. Use my attached reference image as the primary visual specification, and my attached product PDFs as the product source of truth. Do not stop at a landing-page mockup: implement and test the complete shopping and purchase-request experience.
+
+1. VISUAL DIRECTION — FOLLOW THE REFERENCE
+Reproduce the reference's composition as closely as practical: a deep black and warm espresso background, luminous champagne-gold accents, a large softly rounded gold frame, premium wordmark, understated navigation, bold white headline with an italic metallic-gold second line, and an oversized black varsity jacket floating on a gold-lit pedestal. Include a delicate diagonal gold light orbit and subtle atmospheric illumination behind the jacket. Use the brand name AUREV with FASHION as a secondary label.
+
+Use the headline “ONLY FOR MILLIONAIRES” and the tagline “Style That Speaks Before You Do.” Treat the headline as an aspirational brand statement, not an inventory or financial claim. Include a clear Shop Now / Explore the Collection button that actually scrolls or navigates to the collection. Add premium-quality, delivery, and style details with refined matching icons.
+
+Build the hero as responsive HTML, CSS, images, and accessible controls. Do not flatten the entire reference into a screenshot with nonfunctional buttons. Preserve its visual hierarchy, product prominence, premium spacing, and black-and-gold language on every page, including dialogs, cart, checkout, and receipt. Mobile must be deliberately designed, not merely shrunk. Avoid generic white store templates, unrelated colors, excessive neon effects, or placeholder stock imagery when approved brand assets exist.
+
+2. JACKET ANIMATION
+Animate the hero jacket with a slow, elegant floating motion and rotational movement. Keep the gold orbit gently animated. If a genuine 3D asset or multiple-angle photography is supplied, implement a true 360-degree view. If only one image is available, create a restrained 2D/2.5D rotation and tilt; do not fabricate an unseen back view or claim this is genuine 360-degree photography. Include pause/play and respect prefers-reduced-motion. Optimize assets so animation stays smooth and does not delay the page.
+
+3. PRODUCT PDFs — CRITICAL EXTRACTION RULES
+Process each PDF independently. Completely ignore the FIRST page and the LAST page of every PDF: do not extract their images, names, cover text, contact information, or promotional content as products. Only use interior pages, from page 2 through page N-1. A PDF with two or fewer pages has no eligible product pages.
+
+Extract genuine product images from eligible pages and accurately associate each image with the name written underneath it. Use visual layout and OCR if required. Preserve the original product name and appearance. Infer sensible categories such as Jackets, Hoodies, T-Shirts, Sweatshirts, and other categories actually represented. Do not misassociate neighboring labels, duplicate products across pages, stretch product imagery, or invent available sizes, colors, materials, or stock.
+
+When a name, crop, product boundary, or variant is ambiguous, flag it for review rather than guessing. Maintain an import report recording source file, eligible page, extracted name, category, and any uncertainty. Show only approved products. If no PDF is attached, clearly identify any sample catalog in the handover and make it easy to replace; never claim sample inventory was extracted.
+
+4. COMPLETE STORE EXPERIENCE
+Create a homepage, browsable collection, useful category filters, functional product search, individual product URLs, saved favorites, persistent shopping cart, checkout, and a private receipt page. Navigation and collection links must work. Add helpful sizing, delivery, contact, and privacy pages that reflect real policies rather than invented guarantees.
+
+Every product opens its own page with high-quality imagery, exact name, appropriate details, available size selection, real available color selection with matching imagery, quantity controls, a size guide, Add to Cart, and Apply for Purchase. Require valid options before adding a product. Updating a variant should update the selected state and image where an actual variant image exists. Do not fabricate stock or reviews.
+
+The cart must preserve the correct product, size, color, image, and quantity. Support quantity edits and removal, persistent storage, empty states, and an Apply for Purchase action. Keep favorites and cart accessible from the header.
+
+5. NO PUBLIC PRICES
+Do not display product prices, currency amounts, struck-through prices, discounts, numeric totals, shipping amounts, or a made-up zero total anywhere: homepage, cards, product pages, cart, checkout, or receipt. Leave the data model extensible so an authorized owner can add pricing later. This initial website uses purchase requests followed by personal confirmation; it is not a payment-taking checkout.
+
+6. CHECKOUT AND PAYMENT PREFERENCE
+Collect the customer's full name, valid contact/WhatsApp number, complete delivery address, city, optional postal code and email, and optional delivery notes. Include an explicit choice between Cash on Delivery and Advance Payment.
+
+For advance payment, show verified payment instructions only if the owner has actually supplied and configured them. Otherwise explain that the team will share instructions after confirming the request. Do not invent bank details, collect unsupported card details, charge the customer, or mark an order paid without a verified payment event.
+
+Require consent to share the order and delivery information with the brand through WhatsApp. Validate all required fields on the server as well as in the UI. Handle loading, invalid data, connectivity errors, duplicate clicks, and retries without losing the bag or creating duplicate orders.
+
+7. SAVED ORDER AND RECEIPT
+On Apply for Purchase / Confirm Request, validate the catalog and selected variants against server-side records, persist the request to the database, assign a unique reference, and generate a professional AUREV-branded receipt.
+
+The receipt must show the reference, timestamp, customer name and number, complete delivery address, optional email and notes, each product name, size, color and quantity, payment preference, and accurate request/payment status. Do not show amounts or claim payment has been received. Provide print/save-as-PDF, copy, and WhatsApp sharing. Make receipt URLs unguessable and unlisted; avoid indexing personal data.
+
+8. WHATSAPP DESTINATION — +923706949224
+The receipt is intended for +92 370 6949224. Implement this honestly:
+
+- If valid WhatsApp Business Cloud API credentials, an approved message template, an eligible sender, and necessary recipient consent are configured, send the saved order notification from the server. Keep tokens out of the browser. Track API acceptance separately from actual delivery; use webhooks if delivery confirmation is needed.
+- Otherwise prepare a properly encoded click-to-chat link to https://wa.me/923706949224 containing the full receipt. Open it from the customer's explicit checkout action where the browser permits, with a visible fallback button on the receipt page. Clearly say that the customer must tap Send in WhatsApp. Do not pretend that opening a link silently sends a message.
+- If notification fails, keep the saved request intact and offer manual receipt sharing. Never label a failed or merely queued notification as delivered.
+
+9. ENGINEERING AND QUALITY
+Use the project's recommended fullstack framework, persistent relational storage, typed schemas, server-side validation, reusable components, and secure environment-based configuration. Include basic anti-abuse measures, retry idempotency, canonical server-validated product information, and useful error states. Never expose credentials or customer data through public listing endpoints.
+
+Use accessible keyboard controls, clearly labeled form fields, visible focus states, native or properly implemented modal dialogs, readable contrast, optimized images, responsive layouts, and reduced-motion support. Every visible control must perform a real action. Do not use fake success messages or dead-end buttons.
+
+Before handing over, test the visual layout on desktop and mobile, collection filtering, searching, product navigation, required size/color selection, cart persistence and edits, both payment preferences, valid and invalid checkout, duplicate submissions, database persistence, receipt contents, print/save behavior, and WhatsApp fallback. Run type checks and a production build and verify the running application.
+
+Deliver the finished site, a concise setup guide, clear statements of any missing source assets or required credentials, and instructions for replacing the catalog and enabling automatic WhatsApp notifications. Make sensible design recommendations without repeatedly asking for confirmation, but never invent missing operational facts.
