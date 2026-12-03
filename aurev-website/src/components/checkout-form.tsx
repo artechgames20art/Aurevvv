@@ -39,6 +39,8 @@ export function CheckoutForm() {
       const response = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requestKey: requestKey.current, customerName: form.get("customerName"), phone: form.get("phone"), email: form.get("email"), address: form.get("address"), city: form.get("city"), postalCode: form.get("postalCode"), country: form.get("country"), notes: form.get("notes"), paymentMethod: payment, consent: form.get("consent") === "on", items }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Please try again.");
+      // Without a server database the receipt lives on this device only.
+      if (result.order) { try { localStorage.setItem(`aurev-receipt-${result.id}`, JSON.stringify(result.order)); } catch { /* The WhatsApp copy is the durable one. */ } }
       if (result.notificationStatus === "queued") whatsappWindow?.close();
       else if (whatsappWindow) whatsappWindow.location.href = result.whatsappUrl;
       try { sessionStorage.removeItem("aurev-request"); } catch { /* Storage is optional. */ }

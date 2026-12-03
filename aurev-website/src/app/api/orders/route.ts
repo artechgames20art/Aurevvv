@@ -1,13 +1,12 @@
-import { db } from "@/db";
-import { orders, type Order } from "@/db/schema";
+import { db, isDatabaseConfigured } from "@/db";
+import { orders, type Order, type OrderItem } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { getOrderableProducts } from "@/lib/products";
 import { notifyOwner } from "@/lib/whatsapp";
-import { whatsappReceiptUrl, WHATSAPP_NUMBER } from "@/lib/receipt";
+import { whatsappReceiptUrl } from "@/lib/receipt";
 import { rateLimited } from "@/lib/rate-limit";
-import { isDatabaseConfigured } from "@/db";
 
 const schema = z.object({
   requestKey: z.string().uuid(),
@@ -21,10 +20,11 @@ const schema = z.object({
   paymentMethod: z.enum(["cod", "advance"]), consent: z.literal(true),
   items: z.array(z.object({ productId: z.string().max(100), size: z.string().max(10), color: z.string().max(60), quantity: z.number().int().min(1).max(10) })).min(1).max(20),
 });
-const orderResponse = (order: Order) => Response.json({ id: order.id, orderNumber: order.orderNumber, notificationStatus: order.notificationStatus, whatsappUrl: whatsappReceiptUrl(order) });
+const orderPayload = (order: Order) => ({ id: order.id, orderNumber: order.orderNumber, notificationStatus: order.notificationStatus, whatsappUrl: whatsappReceiptUrl(order) });
+const orderResponse = (order: Order) => Response.json(orderPayload(order));
+const nextOrderNumber = () => `AUR-${randomBytes(5).toString("hex").toUpperCase()}`;
 
 export async function POST(request: Request) {
-  if (!isDatabaseConfigured) return Response.json({ error: `Online ordering is temporarily unavailable. Please message the AUREV team directly on WhatsApp at +${WHATSAPP_NUMBER} and we will confirm your pieces personally.` }, { status: 503 });
   if (rateLimited(request, "order", 15)) return Response.json({ error: "Too many requests. Please wait a few minutes, or contact us on WhatsApp." }, { status: 429 });
   let body;
   try { const raw = await request.text(); if (raw.length > 30000) return Response.json({ error: "Your request is too large." }, { status: 413 }); body = JSON.parse(raw); }
@@ -33,22 +33,51 @@ export async function POST(request: Request) {
   if (!parsed.success) return Response.json({ error: parsed.error.issues[0]?.message || "Please check your details." }, { status: 400 });
   const input = parsed.data;
   if (input.items.reduce((sum, item) => sum + item.quantity, 0) > 50) return Response.json({ error: "For orders over 50 pieces, please contact our team directly." }, { status: 400 });
+
+  // Validate every selected piece against the catalog (database-backed when
+  // available, curated catalog otherwise) before anything is created.
+  const products = await getOrderableProducts();
+  const seen = new Set<string>();
+  const items: OrderItem[] = [];
+  for (const item of input.items) {
+    const product = products.find((value) => value.id === item.productId);
+    const color = product?.colors.find((value) => value.name === item.color);
+    const key = `${item.productId}|${item.size}|${item.color}`;
+    if (!product || !product.sizes.includes(item.size) || !color || seen.has(key)) return Response.json({ error: "A selected piece or option is no longer available. Please review your bag." }, { status: 400 });
+    seen.add(key);
+    items.push({ productId: product.id, name: product.name, image: color.image || product.image, size: item.size, color: color.name, quantity: item.quantity });
+  }
+
+  // Stateless mode: no database configured. Build the receipt from the
+  // validated request so customers can still confirm and send it on WhatsApp;
+  // the response carries the full order so the browser can keep a copy.
+  if (!isDatabaseConfigured) {
+    const order: Order = {
+      id: randomUUID(),
+      orderNumber: nextOrderNumber(),
+      requestKey: input.requestKey,
+      customerName: input.customerName,
+      phone: input.phone,
+      email: input.email || null,
+      address: input.address,
+      city: input.city,
+      postalCode: input.postalCode || null,
+      country: input.country,
+      notes: input.notes || null,
+      paymentMethod: input.paymentMethod,
+      items,
+      status: "request_received",
+      notificationStatus: "manual",
+      createdAt: new Date(),
+    };
+    return Response.json({ ...orderPayload(order), order });
+  }
+
   try {
     const [existing] = await db.select().from(orders).where(eq(orders.requestKey, input.requestKey)).limit(1);
     if (existing) return orderResponse(existing);
-    const products = await getOrderableProducts();
-    const seen = new Set<string>();
-    const items = [];
-    for (const item of input.items) {
-      const product = products.find((value) => value.id === item.productId);
-      const color = product?.colors.find((value) => value.name === item.color);
-      const key = `${item.productId}|${item.size}|${item.color}`;
-      if (!product || !product.sizes.includes(item.size) || !color || seen.has(key)) return Response.json({ error: "A selected piece or option is no longer available. Please review your bag." }, { status: 400 });
-      seen.add(key);
-      items.push({ productId: product.id, name: product.name, image: color.image || product.image, size: item.size, color: color.name, quantity: item.quantity });
-    }
     const [created] = await db.insert(orders).values({
-      orderNumber: `AUR-${randomBytes(5).toString("hex").toUpperCase()}`, requestKey: input.requestKey,
+      orderNumber: nextOrderNumber(), requestKey: input.requestKey,
       customerName: input.customerName, phone: input.phone, email: input.email || null,
       address: input.address, city: input.city, postalCode: input.postalCode || null, country: input.country, notes: input.notes || null,
       paymentMethod: input.paymentMethod, items,
